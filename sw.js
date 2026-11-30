@@ -1,6 +1,6 @@
 // Service worker – uloží celú aplikáciu do telefónu, aby fungovala bez internetu.
 // Pri zmene súborov zvýš číslo verzie, aby sa telefón aktualizoval.
-const CACHE = 'gymbro-v2';
+const CACHE = 'gymbro-v3';
 const ASSETS = [
   './',
   './index.html',

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0E0B14</color>
+    <color name="nav">#130F1A</color>
+    <color name="accent">#A974FF</color>
+    <color name="icon_start">#7C3AED</color>
+    <color name="icon_end">#B07AFF</color>
+
+    <style name="Theme.Gymbro" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/nav</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:colorPrimary">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

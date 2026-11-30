@@ -6,6 +6,7 @@
    priamo v telefóne. Funguje aj offline.
    ========================================================= */
 
+const IS_APP = !!window.GymbroAndroid; // beží vo vnútri Android APK
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app');
@@ -787,8 +788,14 @@ async function exportBackup() {
   const ms = [];
   for (const m of machines) ms.push({ ...m, photo: m.photo ? await blobToDataUrl(m.photo) : null });
   const data = { app: 'gymbro', version: 1, exportedAt: new Date().toISOString(), machines: ms, sets };
-  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const fname = `gymbro-zaloha-${todayKey()}.json`;
+  if (IS_APP) {
+    const res = window.GymbroAndroid.saveBackup(fname, JSON.stringify(data));
+    if (res === 'saved') toast('Záloha uložená do Stiahnuté/GYMBRO', { ms: 3500 });
+    else if (res !== 'share') throw new Error('save failed');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const file = new File([blob], fname, { type: 'application/json' });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
     try { await navigator.share({ files: [file], title: 'GYMBRO záloha' }); return; }
@@ -817,7 +824,7 @@ async function importBackup(file) {
 }
 
 async function viewSettings() {
-  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const standalone = IS_APP || window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
   const lastBackup = localStorage.getItem('gymlog-last-backup');
 
@@ -906,7 +913,7 @@ async function start() {
   route();
 
   const secure = location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname);
-  if ('serviceWorker' in navigator && secure) {
+  if ('serviceWorker' in navigator && secure && !IS_APP) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
 }

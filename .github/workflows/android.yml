@@ -1,0 +1,67 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Copy web app into APK assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp index.html style.css app.js manifest.json android/app/src/main/assets/www/
+          cp -r icons android/app/src/main/assets/www/
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/gymbro.p12"
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$KS"
+            echo "NEW_KEY=false" >> "$GITHUB_ENV"
+          else
+            keytool -genkeypair -storetype PKCS12 -keystore "$KS" -alias gymbro \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+              -dname "CN=GYMBRO"
+            echo "NEW_KEY=true" >> "$GITHUB_ENV"
+          fi
+          echo "KEYSTORE_PATH=$KS" >> "$GITHUB_ENV"
+
+      - name: Build APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: gradle -p android assembleRelease --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk GYMBRO.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GYMBRO-apk
+          path: GYMBRO.apk
+          retention-days: 30
+
+      - name: Upload new signing key (first build only)
+        if: env.NEW_KEY == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-key
+          path: ${{ runner.temp }}/gymbro.p12
+          retention-days: 1
