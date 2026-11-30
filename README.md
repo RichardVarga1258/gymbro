@@ -13,7 +13,21 @@ a všetky dáta (stroje, fotky, série) sú uložené iba v tvojom telefóne. Ni
 - Prehľad dnešného tréningu a všetkých predchádzajúcich.
 - Záloha do súboru a obnova (napr. pri výmene telefónu).
 
-## Ako to dostať do mobilu
+## Android appka (APK) – odporúčané
+
+`GYMBRO.apk` je normálna Android appka s celým GYMBRO vo vnútri, takže internet nepotrebuje vôbec.
+
+1. Skopíruj `GYMBRO.apk` do mobilu (káblom, cez Google Drive, Discord…).
+2. V mobile ho otvor (napr. v appke Súbory) a ťukni **Inštalovať**.
+   Prvýkrát sa telefón opýta, či povoliť inštaláciu z tohto zdroja: **Nastavenia → Povoliť**.
+3. GYMBRO je medzi aplikáciami a dá sa dať aj do priečinka.
+
+APK sa zostavuje automaticky na GitHube (Actions → „Android APK“) pri každej zmene v `main`.
+Novú verziu stačí nainštalovať cez starú, dáta ostanú.
+Podpisový kľúč je v `C:\Users\richa\.gymbro-signing` a ako tajomstvo v repozitári – **nemaž ho**,
+bez neho by sa nová verzia nedala nainštalovať cez starú.
+
+## Webová verzia
 
 Aplikácia sa musí **raz** otvoriť z internetovej adresy (https). Potom sa celá uloží do telefónu,
 pridáš si ju na plochu a odvtedy funguje bez internetu – aj vo fitku bez signálu.
