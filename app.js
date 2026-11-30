@@ -12,7 +12,6 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const app = $('#app');
 
 const CATS = ['Hrudník', 'Chrbát', 'Nohy', 'Ramená', 'Biceps', 'Triceps', 'Brucho', 'Kardio', 'Iné'];
-const STEPS = [1, 1.25, 2.5, 5];
 
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -271,7 +270,7 @@ function viewMachine(id) {
   let preW, preR;
   if (todaySets.length) { const l = todaySets[todaySets.length - 1]; preW = l.weight; preR = l.reps; }
   else if (prev) { preW = prev.sets[0].weight; preR = prev.sets[0].reps; }
-  else { preW = ''; preR = 10; }
+  else { preW = m.startWeight != null ? m.startWeight : ''; preR = 10; }
 
   const pr = topSet(all);
   const best1rm = all.reduce((b, s) => Math.max(b, s.reps > 0 ? s.weight * (1 + Math.min(s.reps, 15) / 30) : 0), 0);
@@ -300,7 +299,7 @@ function viewMachine(id) {
 
     <section class="sect highlight">
       <div class="field">
-        <label for="w">Váha (kg)</label>
+        <label for="w">Váha (kg) <span class="lbl-tip">ťukni na číslo a prepíš</span></label>
         <div class="stepper">
           <button type="button" data-f="w" data-d="-1" aria-label="Menej">−</button>
           <input id="w" type="text" inputmode="decimal" value="${preW === '' ? '' : fmtNum(preW)}" placeholder="0" autocomplete="off">
@@ -595,8 +594,18 @@ function viewForm(id) {
       </div>
 
       <div>
-        <span class="lbl-s">Krok váhy (tlačidlá + / −)</span>
-        <div class="chips wrap" id="steps">${STEPS.map((s) => `<button type="button" class="chip${s === step ? ' on' : ''}" data-step="${s}">${fmtNum(s)} kg</button>`).join('')}</div>
+        <div class="row2">
+          <div>
+            <label class="lbl-s" for="startW">Tvoja váha (kg)</label>
+            <input class="input num" id="startW" type="text" inputmode="decimal" placeholder="napr. 50" autocomplete="off"
+              value="${m && m.startWeight != null ? fmtNum(m.startWeight) : ''}">
+          </div>
+          <div>
+            <label class="lbl-s" for="step">Krok + / − (kg)</label>
+            <input class="input num" id="step" type="text" inputmode="decimal" placeholder="2,5" autocomplete="off" value="${fmtNum(step)}">
+          </div>
+        </div>
+        <p class="hint">Váhu napíš ručne – s ňou začneš pri prvej sérii. Pri každom zápise ju môžeš kedykoľvek prepísať.</p>
       </div>
 
       <div>
@@ -644,22 +653,23 @@ function viewForm(id) {
     cat = cat === b.dataset.cat ? '' : b.dataset.cat;
     $$('#cats .chip').forEach((c) => c.classList.toggle('on', c.dataset.cat === cat));
   });
-  $('#steps').addEventListener('click', (e) => {
-    const b = e.target.closest('.chip'); if (!b) return;
-    step = Number(b.dataset.step);
-    $$('#steps .chip').forEach((c) => c.classList.toggle('on', c === b));
-  });
+  [$('#startW'), $('#step')].forEach((inp) => inp.addEventListener('focus', () => inp.select()));
 
   $('#form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('#name').value.trim();
     if (!name) { toast('Zadaj názov stroja'); $('#name').focus(); return; }
+    const st = parseNum($('#step').value);
+    step = st > 0 ? Math.round(st * 100) / 100 : 2.5;
+    const sw = parseNum($('#startW').value);
+    const startWeight = !isNaN(sw) && sw >= 0 ? Math.round(sw * 100) / 100 : null;
     const obj = {
       id: m ? m.id : uid(),
       name,
       category: cat || 'Iné',
       note: $('#note').value.trim(),
       step,
+      startWeight,
       photo,
       createdAt: m ? m.createdAt : Date.now(),
       updatedAt: Date.now(),

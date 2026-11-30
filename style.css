@@ -327,6 +327,7 @@ img { display: block; }
   letter-spacing: 0.06em;
   margin-bottom: 6px;
 }
+.lbl-tip { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--faint); margin-left: 6px; }
 .stepper { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; }
 .stepper button {
   height: 64px;
